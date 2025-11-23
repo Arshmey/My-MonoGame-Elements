@@ -1,14 +1,13 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
-namespace ComtrolsTest.Elements
+namespace ConstructionElements.Elements
 {
     internal abstract class AbstractTextElement : AbstractElement
     {
         private protected SpriteFont font;
         private protected Vector2 locateText;
         private protected Color textColor;
-        private protected Vector2 calibrate;
         public string text;
 
 
@@ -19,19 +18,21 @@ namespace ComtrolsTest.Elements
             this.textColor = textColor;
             this.text = text;
         }
+        private protected Vector2 TextSize() => font.MeasureString(text);
 
-        private protected void ScaleForText(string textObserve, Vector2 scaleStandart)
+        private protected void ScaleForText()
         {
-            Vector2 measure = font.MeasureString(textObserve);
-            if (texture.Width < measure.X || texture.Height < measure.Y)
-            {
-                scale = measure / new Vector2(texture.Width, texture.Height);
-                fullRectangle = new Rectangle(fullRectangle.Location,
-                    new Point((int)(fullRectangle.Width * scale.Length()), (int)(fullRectangle.Height * scale.Length())));
-            }
-            else { scale = scaleStandart; }
+            locateText = locate + new Vector2(8, 4);
 
-            locateText = locate + (measure / calibrate);
+            if (!GetRect().IsEmpty)
+            {
+                if (GetSize().X < TextSize().X || GetSize().Y < TextSize().Y)
+                {
+                    scale = TextSize() / GetSize();
+                    fullRectangle = new Rectangle(fullRectangle.Location,
+                        new Point((int)(GetSize().X * scale.Length()), (int)(GetSize().Y * scale.Length())));
+                }
+            }
         }
     }
 }

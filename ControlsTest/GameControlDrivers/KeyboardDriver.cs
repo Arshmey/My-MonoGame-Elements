@@ -1,6 +1,6 @@
 ﻿using Microsoft.Xna.Framework.Input;
 
-namespace ControlsTest.Drivers
+namespace GameControlDrivers
 {
     internal class KeyboardDriver
     {

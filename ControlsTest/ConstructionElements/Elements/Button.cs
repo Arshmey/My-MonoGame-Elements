@@ -1,10 +1,9 @@
-﻿using ComtrolsTest.Elements;
-using ControlsTest.Drivers;
+﻿using GameControlDrivers;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 
-namespace ComtrolsTest.ConstructionElements.Elements
+namespace ConstructionElements.Elements
 {
     internal class Button : AbstractTextElement
     {
@@ -14,8 +13,8 @@ namespace ComtrolsTest.ConstructionElements.Elements
         public Button(SpriteFont font, Color textColor, string text, Texture2D texture, Vector2 locate, Color elementColor)
             : base(font, textColor, text, texture, locate, elementColor)
         {
-            calibrate = new Vector2(7, 4);
-            ScaleForText(text, new Vector2(0.6f));
+            ScaleForText();
+            locateText = GetCenter() - (TextSize() / 2);
         }
 
         public override void FocusAndAction(MouseDriver mouse)
@@ -37,15 +36,16 @@ namespace ComtrolsTest.ConstructionElements.Elements
 
         public override void GetDraw(SpriteBatch spriteBatch)
         {
-            if (!IsFocused)
+            switch (!IsFocused)
             {
-                spriteBatch.Draw(texture, locate, null, elementColor, 0f, Vector2.Zero, scale.Length(), 0, 0f);
-                spriteBatch.DrawString(font, text, locateText, textColor);
-            }
-            else
-            {
-                spriteBatch.Draw(texture, locate, null, new Color(elementColor.ToVector3() / 2), 0f, Vector2.Zero, scale.Length(), 0, 0f);
-                spriteBatch.DrawString(font, text, locateText, textColor);
+                case true:
+                    spriteBatch.Draw(texture, locate, null, elementColor, 0f, Vector2.Zero, scale.Length(), 0, 0f);
+                    spriteBatch.DrawString(font, text, locateText, textColor);
+                    break;
+                case false:
+                    spriteBatch.Draw(texture, locate, null, new Color(elementColor.ToVector3() / 2), 0f, Vector2.Zero, scale.Length(), 0, 0f);
+                    spriteBatch.DrawString(font, text, locateText, textColor);
+                    break;
             }
         }
     }

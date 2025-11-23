@@ -1,11 +1,10 @@
-﻿using ComtrolsTest.Elements;
-using ControlsTest.Drivers;
+﻿using GameControlDrivers;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using System;
 
-namespace ControlsTest.ConstructionElements.Elements
+namespace ConstructionElements.Elements
 {
     internal class TextBox : AbstractTextElement
     {
@@ -15,8 +14,7 @@ namespace ControlsTest.ConstructionElements.Elements
         public TextBox(SpriteFont font, Color textColor, string text, Texture2D texture, Vector2 locate, Color elementColor)
             : base(font, textColor, text, texture, locate, elementColor)
         {
-            calibrate = new Vector2(24, 4);
-            ScaleForText(text, new Vector2(0.71f));
+            ScaleForText();
         }
 
         public override void KeyboardAction(KeyboardDriver keyboard)
@@ -24,6 +22,7 @@ namespace ControlsTest.ConstructionElements.Elements
             if (keyboard.ForSinglKeyDown(Keys.Tab) && action is not null)
             {
                 action.Invoke();
+                ScaleForText();
             }
         }
 

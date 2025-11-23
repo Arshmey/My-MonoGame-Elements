@@ -1,11 +1,9 @@
-﻿using ComtrolsTest.ConstructionElements.Elements;
-using ControlsTest.ConstructionElements.Elements;
-using ControlsTest.Drivers;
+﻿using ConstructionElements.Elements;
+using GameControlDrivers;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Concurrent;
-
 using System.IO;
 
 namespace ComtrolsTest
@@ -24,6 +22,7 @@ namespace ComtrolsTest
         private Button bNewGame;
         private TextBox textBox;
         private TextBox paper;
+        private Label testLabel;
 
         public Engine()
         {
@@ -47,12 +46,14 @@ namespace ComtrolsTest
         {
             spriteBatch = new SpriteBatch(GraphicsDevice);
             LoadFiles();
-            bNewGame = new Button(GetFont("FontSmall"), Color.White, "New Game", GetTexture("Button"),
+            bNewGame = new Button(GetFont("Font"), Color.White, "New Game", GetTexture("Button"),
                 new Vector2(16, 256), Color.White);
             textBox = new TextBox(GetFont("FontSmall"), Color.White, "Text Test in Box Hahahaha", GetTexture("DialogBar"),
                 new Vector2(0, screen.Height - textures["DialogBar"].Height), Color.White);
             paper = new TextBox(GetFont("FontSmall"), Color.Black, "It's a paper", GetTexture("Paper"),
                 new Vector2(256, 32), Color.White);
+            testLabel = new Label(GetFont("FontSmall"), Color.Black, "Test for Label",
+                new Texture2D(graphics.GraphicsDevice, 100, 100), new Vector2(64, 32), Color.Black);
 
             bNewGame.Action += () => { Environment.Exit(0); };
             textBox.Action += () => { textBox.text = "LMAO"; };
@@ -76,6 +77,7 @@ namespace ComtrolsTest
             bNewGame.GetDraw(spriteBatch);
             textBox.GetDraw(spriteBatch);
             paper.GetDraw(spriteBatch);
+            testLabel.GetDraw(spriteBatch);
             spriteBatch.End();
             base.Draw(gameTime);
         }

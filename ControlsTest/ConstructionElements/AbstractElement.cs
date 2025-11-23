@@ -1,39 +1,44 @@
-﻿using ControlsTest.Drivers;
+﻿using GameControlDrivers;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
-namespace ComtrolsTest.Elements
+namespace ConstructionElements.Elements
 {
     internal abstract class AbstractElement
     {
 
         private protected Texture2D texture;
         private protected Vector2 locate;
-        private protected Vector2 scale;
         private protected Color elementColor;
-        private protected bool IsFocused;
 
         public Rectangle fullRectangle;
+        private protected Vector2 scale;
+        private protected bool IsFocused;
 
         public AbstractElement(Texture2D texture, Vector2 locate, Color elementColor)
         {
             this.texture = texture;
             this.locate = locate;
             this.elementColor = elementColor;
+
+            fullRectangle = texture is not null ? new Rectangle(locate.ToPoint(), texture.Bounds.Size) : Rectangle.Empty;
+            scale = ConstantElementSettings.STANDART_SCALE;
             IsFocused = false;
-            fullRectangle = new Rectangle(locate.ToPoint(), texture.Bounds.Size);
         }
 
-        public Rectangle GetRect() => texture.Bounds;
+        public Rectangle GetRect() => fullRectangle;
+
+        public Vector2 GetSize() => fullRectangle.Size.ToVector2();
 
         public Vector2 GetLocate() => locate;
 
         public Vector2 GetCenter()
         {
-            return new Vector2(locate.X + (texture.Width / 2), locate.Y + (texture.Height / 2));
+            return locate + (GetSize() / 2);
         }
 
         public virtual void FocusAndAction(MouseDriver mouse) { }
+
         public virtual void KeyboardAction(KeyboardDriver keyboard) { }
 
         public virtual bool IsCollision(Rectangle rectOther)
@@ -48,7 +53,5 @@ namespace ComtrolsTest.Elements
         }
 
         public abstract void GetDraw(SpriteBatch spriteBatch);
-
-
     }
 }
