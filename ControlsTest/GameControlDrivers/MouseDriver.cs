@@ -11,10 +11,10 @@ namespace GameControlDrivers
         private Rectangle rectMouse;
 
 
-        public void UpdateState(GameWindow gameWindow)
+        public void UpdateState(GameWindow window)
         {
             previosMouseState = mouseState;
-            mouseState = Mouse.GetState(gameWindow);
+            mouseState = Mouse.GetState(window);
 
             rectMouse = new Rectangle(mouseState.Position, new Point(1, 1));
         }

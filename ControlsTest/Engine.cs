@@ -1,10 +1,11 @@
-﻿using ConstructionElements.Elements;
+﻿using ConstructionElements;
+using ConstructionElements.Elements;
 using GameControlDrivers;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using System;
 using System.Collections.Concurrent;
 using System.IO;
+using System.Reflection.Emit;
 
 namespace ComtrolsTest
 {
@@ -13,16 +14,12 @@ namespace ComtrolsTest
         private GraphicsDeviceManager graphics;
         private SpriteBatch spriteBatch;
         private Rectangle screen;
-        private MouseDriver mouse;
-        private KeyboardDriver keyboard;
+        private ControlManager controlsManager;
 
-        private ConcurrentDictionary<string, SpriteFont> fonts;
-        private ConcurrentDictionary<string, Texture2D> textures;
-
-        private Button bNewGame;
-        private TextBox textBox;
-        private TextBox paper;
-        private Label testLabel;
+        private ConcurrentDictionary<string, object> contents;
+        private Button button1;
+        private Button button2;
+        private Lable lable;
 
         public Engine()
         {
@@ -34,11 +31,9 @@ namespace ComtrolsTest
         protected override void Initialize()
         {
             screen = Window.ClientBounds;
-            mouse = new MouseDriver();
-            keyboard = new KeyboardDriver();
+            controlsManager = new ControlManager();
 
-            fonts = new ConcurrentDictionary<string, SpriteFont>();
-            textures = new ConcurrentDictionary<string, Texture2D>();
+            contents = new ConcurrentDictionary<string, object>();
             base.Initialize();
         }
 
@@ -46,27 +41,20 @@ namespace ComtrolsTest
         {
             spriteBatch = new SpriteBatch(GraphicsDevice);
             LoadFiles();
-            bNewGame = new Button(GetFont("Font"), Color.White, "New Game", GetTexture("Button"),
-                new Vector2(16, 256), Color.White);
-            textBox = new TextBox(GetFont("FontSmall"), Color.White, "Text Test in Box Hahahaha", GetTexture("DialogBar"),
-                new Vector2(0, screen.Height - textures["DialogBar"].Height), Color.White);
-            paper = new TextBox(GetFont("FontSmall"), Color.Black, "It's a paper", GetTexture("Paper"),
-                new Vector2(256, 32), Color.White);
-            testLabel = new Label(GetFont("FontSmall"), Color.Black, "Test for Label",
-                new Texture2D(graphics.GraphicsDevice, 100, 100), new Vector2(64, 32), Color.Black);
 
-            bNewGame.Action += () => { Environment.Exit(0); };
-            textBox.Action += () => { textBox.text = "LMAO"; };
+            Visual buttonVisual = new Visual((Texture2D)contents["Button"], (SpriteFont)contents["Font"], Color.White, Color.White);
+            Visual font = new Visual(new Texture2D(GraphicsDevice, 1, 1), (SpriteFont)contents["Font"], default, Color.White);
+            button1 = new Button(buttonVisual, new Vector2(8, 8), "New Game");
+            button2 = new Button(buttonVisual, new Vector2(8, 64), "Load Game");
+            lable = new Lable(font, new Vector2(8, 128), "Test Lable AHahhaha");
         }
 
         protected override void Update(GameTime gameTime)
         {
-            keyboard.CheckKeyboard();
-            mouse.UpdateState(Window);
+            controlsManager.Update(Window);
 
-            bNewGame.FocusAndAction(mouse);
-            textBox.KeyboardAction(keyboard);
-
+            button1.Update(gameTime, controlsManager);
+            button2.Update(gameTime, controlsManager);
             base.Update(gameTime);
         }
 
@@ -74,10 +62,9 @@ namespace ComtrolsTest
         {
             GraphicsDevice.Clear(Color.CornflowerBlue);
             spriteBatch.Begin();
-            bNewGame.GetDraw(spriteBatch);
-            textBox.GetDraw(spriteBatch);
-            paper.GetDraw(spriteBatch);
-            testLabel.GetDraw(spriteBatch);
+            button1.Draw(spriteBatch);
+            button2.Draw(spriteBatch);
+            lable.Draw(spriteBatch);
             spriteBatch.End();
             base.Draw(gameTime);
         }
@@ -92,29 +79,9 @@ namespace ComtrolsTest
                 {
                     string fileName = Path.GetFileNameWithoutExtension(filePath);
 
-                    var file = Content.Load<object>(Path.Combine(foldername, fileName));
-
-                    switch (file)
-                    {
-                        case SpriteFont:
-                            fonts.TryAdd(fileName, file as SpriteFont);
-                            break;
-                        case Texture2D:
-                            textures.TryAdd(fileName, file as Texture2D);
-                            break;
-                    }
+                    contents.TryAdd(fileName, Content.Load<object>(Path.Combine(foldername, fileName)));
                 }
             }
-        }
-
-        public SpriteFont GetFont(string nameFont)
-        {
-            return fonts[nameFont];
-        }
-
-        public Texture2D GetTexture(string nameTexture)
-        {
-            return textures[nameTexture];
         }
     }
 }

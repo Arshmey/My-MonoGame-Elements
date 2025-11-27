@@ -1,52 +1,50 @@
 ﻿using GameControlDrivers;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using System;
 
 namespace ConstructionElements.Elements
 {
-    internal class Button : AbstractTextElement
+    internal class Button : AbstractElement
     {
-        private Action action;
-        public event Action Action { add { action = value; } remove { action -= value; } }
 
-        public Button(SpriteFont font, Color textColor, string text, Texture2D texture, Vector2 locate, Color elementColor)
-            : base(font, textColor, text, texture, locate, elementColor)
+        private string text;
+        private Vector2 locateText;
+
+        private bool isFocused;
+
+        public Button(Visual visual, Vector2 locate, string text)
+            : base(visual, locate)
         {
-            ScaleForText();
-            locateText = GetCenter() - (TextSize() / 2);
+            this.text = text;
+            isFocused = false;
+
+            Vector2 measure = visual.font.MeasureString(text);
+            Vector2 size = visual.texture.Bounds.Size.ToVector2();
+
+            if (size.X < measure.X || size.Y < measure.Y)
+            {
+                scale = (measure / size).LengthSquared();
+                rect = new Rectangle(locate.ToPoint(), new Point((int)(size.X * scale), (int)(size.Y * scale)));
+                size = rect.Size.ToVector2();
+            }
+
+            locateText = locate + ((size - measure) / 2);
         }
 
-        public override void FocusAndAction(MouseDriver mouse)
+        public override void Update(GameTime gameTime, ControlManager controlsManager)
         {
-            if (IsCollision(mouse.GetCursor()) && !IsFocused)
+            if (IsCollision(controlsManager.mouse.GetCursor()))
             {
-                IsFocused = true;
-            }
-            else if (!IsCollision(mouse.GetCursor()) && IsFocused)
-            {
-                IsFocused = false;
-            }
-
-            if (IsFocused && mouse.LeftClick() && action is not null)
-            {
-                action.Invoke();
-            }
+                isFocused = true;
+            } else { isFocused = false; }
         }
 
-        public override void GetDraw(SpriteBatch spriteBatch)
+        public override void Draw(SpriteBatch spriteBatch)
         {
-            switch (!IsFocused)
-            {
-                case true:
-                    spriteBatch.Draw(texture, locate, null, elementColor, 0f, Vector2.Zero, scale.Length(), 0, 0f);
-                    spriteBatch.DrawString(font, text, locateText, textColor);
-                    break;
-                case false:
-                    spriteBatch.Draw(texture, locate, null, new Color(elementColor.ToVector3() / 2), 0f, Vector2.Zero, scale.Length(), 0, 0f);
-                    spriteBatch.DrawString(font, text, locateText, textColor);
-                    break;
-            }
+            Color background = isFocused ? new Color(visual.background.ToVector3() / 2) : visual.background;
+
+            spriteBatch.Draw(visual.texture, locate, null, background, 0f, Vector2.Zero, scale, SpriteEffects.None, 0);
+            spriteBatch.DrawString(visual.font, text, locateText, visual.foreground);
         }
     }
 }
